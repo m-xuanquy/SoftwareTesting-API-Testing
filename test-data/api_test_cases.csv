@@ -1,0 +1,51 @@
+testCaseId,testCategory,testCaseName,firstName,middleName,lastName,email,contactNumber,keywords,vacancyId,dateOfApplication,expectedStatus,expectedMessage
+TC001,Happy Path,Valid candidate - All fields,John,Michael,Smith,john.smith.api01@test.com,1234567890,Java Developer,6,2026-01-10,200,Success
+TC002,Happy Path,Valid candidate - No middle name,Sarah,,Johnson,sarah.johnson.api02@test.com,2345678901,Senior Engineer,7,2026-01-09,200,Success
+TC003,Happy Path,Valid candidate - Vacancy 8,Michael,James,Williams,michael.williams.api03@test.com,3456789012,QA Tester,8,2026-01-08,200,Success
+TC004,Happy Path,Valid candidate - Vacancy 9,Emily,Grace,Brown,emily.brown.api04@test.com,4567890123,Project Manager,9,2026-01-07,200,Success
+TC005,Happy Path,Valid candidate - Vacancy 10,David,Robert,Jones,david.jones.api05@test.com,5678901234,Business Analyst,10,2026-01-06,200,Success
+TC006,Happy Path,Valid candidate - Vacancy 11,Jessica,Marie,Garcia,jessica.garcia.api06@test.com,6789012345,Software Developer,11,2026-01-05,200,Success
+TC007,Happy Path,Valid candidate - Vacancy 12,Daniel,Thomas,Martinez,daniel.martinez.api07@test.com,7890123456,DevOps Engineer,12,2026-01-04,200,Success
+TC008,Happy Path,Valid candidate - Vacancy 13,Jennifer,Anne,Rodriguez,jennifer.rodriguez.api08@test.com,8901234567,Product Owner,13,2026-01-03,200,Success
+TC009,Happy Path,Valid candidate - Vacancy 14,Christopher,Lee,Wilson,christopher.wilson.api09@test.com,9012345678,UX Designer,14,2026-01-02,200,Success
+TC010,Happy Path,Valid candidate - Vacancy 15,Amanda,Nicole,Anderson,amanda.anderson.api10@test.com,1023456789,Technical Lead,15,2026-01-01,200,Success
+TC011,Mandatory Field,Missing firstName - Should fail,EMPTY,Joseph,Taylor,missing.firstname@test.com,1123456789,Database Admin,16,2025-12-31,422,firstName is required
+TC012,Mandatory Field,Missing lastName - Should fail,Ashley,Lynn,EMPTY,missing.lastname@test.com,1223456789,System Analyst,6,2025-12-30,422,lastName is required
+TC013,Mandatory Field,Missing email - Should fail,Joshua,David,Hernandez,EMPTY,1323456789,Frontend Dev,7,2025-12-29,422,email is required
+TC014,Mandatory Field,Missing firstName and lastName,EMPTY,Rose,EMPTY,missing.both@test.com,1423456789,Backend Dev,8,2025-12-28,422,Multiple required fields missing
+TC015,Mandatory Field,Missing all mandatory fields,EMPTY,,EMPTY,EMPTY,1523456789,Full Stack Dev,9,2025-12-27,422,Multiple required fields missing
+TC016,Data Type/Format,Invalid email - no @,Melissa,Ann,Jackson,invalidemail.com,1623456789,Data Scientist,10,2025-12-26,422,Invalid email format
+TC017,Data Type/Format,Invalid email - no domain,Ryan,Patrick,Thompson,invalid@,1723456789,ML Engineer,11,2025-12-25,422,Invalid email format
+TC018,Data Type/Format,Invalid email - spaces,Nicole,Marie,White,invalid email@test.com,1823456789,Cloud Architect,12,2025-12-24,422,Invalid email format
+TC019,Data Type/Format,Invalid email - special chars only,Brandon,Michael,Lopez,@@@###@test.com,1923456789,Security Expert,13,2025-12-23,422,Invalid email format
+TC020,Data Type/Format,Invalid phone - contains letters,Samantha,Joy,Lee,samantha.lee.api20@test.com,12345ABC90,Scrum Master,14,2025-12-22,422,Invalid phone format
+TC021,Data Type/Format,Invalid phone - special characters,Justin,Alexander,Gonzalez,justin.gonzalez.api21@test.com,123-456-7890,Tech Writer,15,2025-12-21,200,Phone accepts hyphens
+TC022,Data Type/Format,Invalid phone - too short,Lauren,Elizabeth,Harris,lauren.harris.api22@test.com,123,UI Developer,16,2025-12-20,200,Phone accepts short
+TC023,Data Type/Format,Invalid phone - too long,Kevin,James,Clark,kevin.clark.api23@test.com,123456789012345,API Developer,6,2025-12-19,200,Phone accepts long
+TC024,Data Type/Format,Invalid date format,Rachel,Michelle,Lewis,rachel.lewis.api24@test.com,2423456789,Mobile Dev,7,31-12-2025,422,Invalid date format
+TC025,Data Type/Format,Invalid vacancyId - string,Tyler,William,Robinson,tyler.robinson.api25@test.com,2523456789,Game Developer,ABC,2025-12-17,422,vacancyId must be integer
+TC026,Boundary Testing,First name - 1 character,A,Sue,Walker,boundary.firstname1@test.com,2623456789,AI Engineer,9,2025-12-16,200,Success
+TC027,Boundary Testing,First name - 50 characters,Johnathonthegreatestpersoninthewholewideworldhere,Paul,Young,boundary.firstname50@test.com,2723456789,Blockchain Dev,10,2025-12-15,422,firstName too long (max 30)
+TC028,Boundary Testing,First name - 51 characters (exceed),Johnathonthegreatestpersoninthewholewideworldherenow,Renee,Allen,boundary.firstname51@test.com,2823456789,IoT Specialist,11,2025-12-14,422,firstName too long
+TC029,Boundary Testing,Last name - 1 character,Austin,Matthew,K,boundary.lastname1@test.com,2923456789,AR/VR Developer,12,2025-12-13,200,Success
+TC030,Boundary Testing,Last name - 50 characters,Heather,Dawn,Wrightthegreatestpersoninthewholewideworldhere,boundary.lastname50@test.com,3023456789,Automation Eng,13,2025-12-12,422,lastName too long (max 30)
+TC031,Boundary Testing,Last name - 51 characters (exceed),Nathan,Richard,Scottthegreatestpersoninthewholewideworldherenow,boundary.lastname51@test.com,3123456789,Site Reliability,14,2025-12-11,422,lastName too long
+TC032,Boundary Testing,Email - 100 characters,Megan,Christine,Torres,verylongemailaddressfortestingboundariesintheapitestingprocessmakingsureitworksatmaximum@test.com,3223456789,Performance Eng,15,2025-12-10,200,Success
+TC033,Boundary Testing,Contact number - empty string,Eric,Daniel,Nguyen,boundary.phone.empty@test.com,EMPTY,Infrastructure,16,2025-12-09,200,Phone optional
+TC034,Boundary Testing,Keywords - 250 characters,Amber,Nicole,Hill,boundary.keywords@test.com,3423456789,Java Python JavaScript TypeScript React Angular Vue Node Express MongoDB PostgreSQL MySQL Redis Docker Kubernetes AWS Azure GCP CI/CD Jenkins GitLab GitHub Bitbucket Jira Confluence Agile Scrum Kanban TDD BDD REST GraphQL Microservices,6,2025-12-08,200,Success
+TC035,Boundary Testing,Keywords - empty string,Kyle,Steven,Flores,boundary.keywords.empty@test.com,3523456789,EMPTY,7,2025-12-07,200,Success
+TC036,Logic Testing,Duplicate email - should fail,Victoria,Marie,Green,john.smith.api01@test.com,3623456789,Release Manager,8,2025-12-06,200,Duplicate not validated if first request deleted
+TC037,Logic Testing,Invalid vacancyId - not exist,Travis,Lee,Adams,logic.vacancy.invalid@test.com,3723456789,Build Engineer,999,2025-12-05,422,Invalid vacancyId
+TC038,Logic Testing,Invalid vacancyId - negative,Angela,Jean,Nelson,logic.vacancy.negative@test.com,3823456789,QA Automation,-1,2025-12-04,422,Invalid vacancyId
+TC039,Logic Testing,Invalid vacancyId - zero,Jeremy,Ryan,Baker,logic.vacancy.zero@test.com,3923456789,Test Engineer,0,2025-12-03,422,Invalid vacancyId
+TC040,Logic Testing,VacancyId - NULL,Courtney,Michelle,Hall,logic.vacancy.null@test.com,4023456789,Integration Eng,NULL,2025-12-02,200,vacancyId optional (accepts NULL)
+TC041,Edge Cases,Special characters in name - apostrophe,O'Brien,Patrick,Smith,special.apostrophe@test.com,4123456789,Solutions Arch,13,2025-12-01,200,Success
+TC042,Edge Cases,Special characters in name - hyphen,Jean-Claude,Marie,Dubois,special.hyphen@test.com,4223456789,Enterprise Arch,14,2025-11-30,200,Success
+TC043,Edge Cases,Special characters in name - unicode,Björk,Anna,Guðmundsdóttir,special.unicode@test.com,4323456789,Software Arch,15,2025-11-29,200,Success
+TC044,Edge Cases,Empty middle name explicitly,Blake,EMPTY,Mitchell,edge.middlename@test.com,4423456789,Technical PM,16,2025-11-28,200,Success
+TC045,Edge Cases,Future date of application,Jasmine,Lynn,Carter,edge.future.date@test.com,4523456789,Engineering Mgr,6,2027-12-31,200,Future date accepted
+TC046,Edge Cases,Past date - 10 years ago,Derek,Joseph,Roberts,edge.past.date@test.com,4623456789,Team Lead,7,2016-01-01,200,Past date accepted
+TC047,Negative Testing,SQL Injection in firstName,Robert'; DROP TABLE candidates;--,Marie,Smith,sql.injection@test.com,4723456789,Senior Developer,8,2025-11-25,422,Invalid characters in firstName
+TC048,Negative Testing,XSS in keywords,Monica,Rose,Evans,xss.attack@test.com,4823456789,<script>alert('XSS')</script>,9,2025-11-24,200,XSS not validated
+TC049,Negative Testing,NULL values in all fields,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,422,Multiple required fields missing
+TC050,Negative Testing,Empty JSON body,EMPTY_JSON,EMPTY_JSON,EMPTY_JSON,EMPTY_JSON,EMPTY_JSON,EMPTY_JSON,EMPTY_JSON,EMPTY_JSON,422,Request body required

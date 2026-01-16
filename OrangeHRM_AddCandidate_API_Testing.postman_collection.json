@@ -1,0 +1,405 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+		"name": "OrangeHRM - Add Candidate API Testing",
+		"description": "Comprehensive API testing for Add Candidate feature with 50 test cases covering:\n- Happy Path\n- Mandatory Field Validation\n- Data Type/Format Validation\n- Boundary Testing\n- Logic Testing\n- Edge Cases\n- Negative Testing",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication Flow",
+			"item": [
+				{
+					"name": "1.1 Get CSRF Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Extract CSRF token from HTML response",
+									"var html = pm.response.text();",
+									"var regex = /:token=\"&quot;([^&]+)&quot;\"/;",
+									"var match = html.match(regex);",
+									"",
+									"if (match && match[1]) {",
+									"    pm.collectionVariables.set(\"csrf_token\", match[1]);",
+									"    console.log(\"✅ CSRF Token extracted:\", match[1].substring(0, 20) + \"...\");",
+									"} else {",
+									"    console.log(\"⚠️  CSRF token not found, but continuing...\");",
+									"}",
+									"",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/web/index.php/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"web",
+								"index.php",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Get login page and extract CSRF token for authentication"
+					},
+					"response": []
+				},
+				{
+					"name": "1.2 Login (Create Session)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Login successful - Status code is 200 or 302\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 302]);",
+									"});",
+									"",
+									"console.log(\"✅ Login successful - Session created\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "_token",
+									"value": "{{csrf_token}}",
+									"type": "text"
+								},
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "text"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/web/index.php/auth/validate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"web",
+								"index.php",
+								"auth",
+								"validate"
+							]
+						},
+						"description": "Authenticate with username/password and CSRF token to create session"
+					},
+					"response": []
+				},
+				{
+					"name": "1.3 Navigate to Recruitment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Navigation successful - Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Recruitment page loaded\", function () {",
+									"    pm.expect(pm.response.text()).to.include('Recruitment');",
+									"});",
+									"",
+									"console.log(\"✅ Context initialized - Ready to add candidates\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/web/index.php/recruitment/viewCandidates",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"web",
+								"index.php",
+								"recruitment",
+								"viewCandidates"
+							]
+						},
+						"description": "Initialize Recruitment module context before API calls"
+					},
+					"response": []
+				}
+			],
+			"description": "Complete authentication flow with CSRF token extraction and session creation"
+		},
+		{
+			"name": "2. Add Candidate (Data-Driven)",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Handle special values: EMPTY, NULL, EMPTY_JSON",
+							"let body = {};",
+							"",
+							"// Helper function to get field value",
+							"function getFieldValue(fieldName) {",
+							"    let value = pm.iterationData.get(fieldName);",
+							"    if (value === \"EMPTY\" || value === \"EMPTY_JSON\") return undefined;",
+							"    if (value === \"NULL\") return null;",
+							"    return value;",
+							"}",
+							"",
+							"// Build request body",
+							"let firstName = getFieldValue(\"firstName\");",
+							"let middleName = getFieldValue(\"middleName\");",
+							"let lastName = getFieldValue(\"lastName\");",
+							"let email = getFieldValue(\"email\");",
+							"let contactNumber = getFieldValue(\"contactNumber\");",
+							"let keywords = getFieldValue(\"keywords\");",
+							"let vacancyId = getFieldValue(\"vacancyId\");",
+							"let dateOfApplication = getFieldValue(\"dateOfApplication\");",
+							"",
+							"// Add fields only if they have values",
+							"if (firstName !== undefined) body.firstName = firstName;",
+							"if (middleName !== undefined) body.middleName = middleName;",
+							"if (lastName !== undefined) body.lastName = lastName;",
+							"if (email !== undefined) body.email = email;",
+							"if (contactNumber !== undefined) body.contactNumber = contactNumber;",
+							"if (keywords !== undefined) body.keywords = keywords;",
+							"if (vacancyId !== undefined) {",
+							"    // Keep as string if it's \"ABC\" for testing, otherwise convert to number",
+							"    body.vacancyId = (vacancyId === \"ABC\" || isNaN(vacancyId)) ? vacancyId : parseInt(vacancyId);",
+							"}",
+							"if (dateOfApplication !== undefined) body.dateOfApplication = dateOfApplication;",
+							"",
+							"// Special case: TC050 - Empty JSON body",
+							"if (pm.iterationData.get(\"firstName\") === \"EMPTY_JSON\") {",
+							"    pm.request.body.raw = \"\";",
+							"} else {",
+							"    pm.request.body.raw = JSON.stringify(body);",
+							"}",
+							"",
+							"// Log test case info",
+							"console.log(\"\\n\" + \"=\".repeat(80));",
+							"console.log(`📋 Test Case: ${pm.iterationData.get(\"testCaseId\")} - ${pm.iterationData.get(\"testCaseName\")}`);",
+							"console.log(`📁 Category: ${pm.iterationData.get(\"testCategory\")}`);",
+							"console.log(`🎯 Expected Status: ${pm.iterationData.get(\"expectedStatus\")}`);",
+							"console.log(`📤 Request Body: ${pm.request.body.raw.substring(0, 150)}${pm.request.body.raw.length > 150 ? '...' : ''}`);",
+							"console.log(\"=\".repeat(80));"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Get test case data",
+							"let testCaseId = pm.iterationData.get(\"testCaseId\");",
+							"let testCategory = pm.iterationData.get(\"testCategory\");",
+							"let testCaseName = pm.iterationData.get(\"testCaseName\");",
+							"let expectedStatus = parseInt(pm.iterationData.get(\"expectedStatus\"));",
+							"let expectedMessage = pm.iterationData.get(\"expectedMessage\");",
+							"",
+							"// Main test: Verify status code",
+							"pm.test(`[${testCaseId}] Status code should be ${expectedStatus}`, function () {",
+							"    pm.response.to.have.status(expectedStatus);",
+							"});",
+							"",
+							"// Parse response",
+							"let jsonData;",
+							"try {",
+							"    jsonData = pm.response.json();",
+							"} catch (e) {",
+							"    console.log(\"⚠️  Response is not JSON\");",
+							"}",
+							"",
+							"// Success cases (200, 201)",
+							"if (expectedStatus === 200 || expectedStatus === 201) {",
+							"    pm.test(`[${testCaseId}] Response should have data object`, function () {",
+							"        pm.expect(jsonData).to.have.property('data');",
+							"    });",
+							"    ",
+							"    pm.test(`[${testCaseId}] Candidate should have ID`, function () {",
+							"        pm.expect(jsonData.data).to.have.property('id');",
+							"    });",
+							"    ",
+							"    pm.test(`[${testCaseId}] Email should match`, function () {",
+							"        if (pm.iterationData.get(\"email\") && pm.iterationData.get(\"email\") !== \"EMPTY\") {",
+							"            pm.expect(jsonData.data.email).to.equal(pm.iterationData.get(\"email\"));",
+							"        }",
+							"    });",
+							"}",
+							"",
+							"// Error cases (400, 422, etc.)",
+							"if (expectedStatus >= 400) {",
+							"    pm.test(`[${testCaseId}] Response should contain error information`, function () {",
+							"        pm.expect(jsonData).to.satisfy(function(data) {",
+							"            return data.hasOwnProperty('error') || data.hasOwnProperty('message');",
+							"        });",
+							"    });",
+							"}",
+							"",
+							"// Log results",
+							"console.log(\"\\n📊 RESULTS:\");",
+							"if (pm.response.code === expectedStatus) {",
+							"    console.log(`✅ PASS: Got expected status ${expectedStatus}`);",
+							"} else {",
+							"    console.log(`❌ FAIL: Expected ${expectedStatus}, got ${pm.response.code}`);",
+							"}",
+							"",
+							"if (jsonData) {",
+							"    console.log(`📥 Response:`, JSON.stringify(jsonData).substring(0, 200));",
+							"}",
+							"",
+							"// Increment counters",
+							"let passCount = pm.collectionVariables.get(\"passCount\") || 0;",
+							"let failCount = pm.collectionVariables.get(\"failCount\") || 0;",
+							"",
+							"if (pm.response.code === expectedStatus) {",
+							"    passCount++;",
+							"} else {",
+							"    failCount++;",
+							"}",
+							"",
+							"pm.collectionVariables.set(\"passCount\", passCount);",
+							"pm.collectionVariables.set(\"failCount\", failCount);",
+							"",
+							"// Summary at the end",
+							"let totalTests = passCount + failCount;",
+							"if (totalTests === 50) {",
+							"    console.log(\"\\n\" + \"=\".repeat(80));",
+							"    console.log(\"🎉 ALL TESTS COMPLETED\");",
+							"    console.log(`✅ Passed: ${passCount}/50 (${(passCount/50*100).toFixed(1)}%)`);",
+							"    console.log(`❌ Failed: ${failCount}/50 (${(failCount/50*100).toFixed(1)}%)`);",
+							"    console.log(\"=\".repeat(80));",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"firstName\": \"{{firstName}}\",\n  \"middleName\": \"{{middleName}}\",\n  \"lastName\": \"{{lastName}}\",\n  \"email\": \"{{email}}\",\n  \"contactNumber\": \"{{contactNumber}}\",\n  \"keywords\": \"{{keywords}}\",\n  \"vacancyId\": {{vacancyId}},\n  \"dateOfApplication\": \"{{dateOfApplication}}\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/web/index.php/api/v2/recruitment/candidates",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"web",
+						"index.php",
+						"api",
+						"v2",
+						"recruitment",
+						"candidates"
+					]
+				},
+				"description": "Add candidate with data-driven testing from CSV file"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "adminpassword123A@",
+			"type": "string"
+		},
+		{
+			"key": "csrf_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "passCount",
+			"value": "0",
+			"type": "string"
+		},
+		{
+			"key": "failCount",
+			"value": "0",
+			"type": "string"
+		}
+	]
+}
